@@ -1,38 +1,37 @@
-//import area 
-
+// ✅ Import Area
+import React from "react";
 import {
-  Box, CssBaseline, AppBar, Toolbar,
-  Typography, Drawer, List, ListItem, ListItemText,
+  Box,
+  CssBaseline,
+  AppBar,
+  Toolbar,
+  Typography,
+  Drawer,
+  List,
+  ListItem,
+  ListItemText,
 } from "@mui/material";
-import { Outlet } from "react-router-dom";
+import { Outlet, Link } from "react-router-dom";
 
+// ✅ Drawer Width Constant
 const drawerWidth = 200;
 
-// functioin defination area 
-
+// ✅ Main Layout Component
 export default function App() {
-
- //2.1  hook variable / state variable 
-
- //2.2 function defination area 
-
- //2.3 return statement area 
-
-
   return (
     <>
       <CssBaseline />
 
-      {/* Header */}
-      <AppBar position="fixed" sx={{ zIndex: 1300 }}>
+      {/* 🔷 Header */}
+      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
         <Toolbar>
-          <Typography variant="h6" noWrap>
-            Car Info Portal 🚗
+          <Typography variant="h6" noWrap fontWeight="bold">
+            🚗 Car Info Portal
           </Typography>
         </Toolbar>
       </AppBar>
 
-      {/* Sidebar */}
+      {/* 🔷 Sidebar */}
       <Drawer
         variant="permanent"
         sx={{
@@ -40,49 +39,54 @@ export default function App() {
           [`& .MuiDrawer-paper`]: {
             width: drawerWidth,
             boxSizing: "border-box",
-            top: "64px",
+            top: 64, // height of AppBar
           },
         }}
       >
         <List>
           {["Home", "Login", "Success"].map((text) => (
-            <ListItem button component="a" href={`/${text.toLowerCase()}`} key={text}>
+            <ListItem
+              button
+              key={text}
+              component={Link}
+              to={`/${text.toLowerCase()}`}
+            >
               <ListItemText primary={text} />
             </ListItem>
           ))}
         </List>
       </Drawer>
 
-      {/* Main Outlet Container */}
+      {/* 🔷 Main Content Area */}
       <Box
         component="main"
         sx={{
           flexGrow: 1,
           ml: `${drawerWidth}px`,
-          mt: "64px",
-          minHeight: "calc(100vh - 64px - 50px)",
-          background: "#f0f2f5",
+          mt: "64px", // height of AppBar
+          minHeight: "calc(100vh - 64px - 50px)", // minus header and footer
+          backgroundColor: "#f0f2f5",
           p: 3,
         }}
       >
         <Outlet />
       </Box>
 
-      {/* Footer */}
+      {/* 🔷 Footer */}
       <Box
         component="footer"
         sx={{
           textAlign: "center",
           p: 2,
           bgcolor: "#1976D2",
-          mt: "auto",
+          color: "#fff",
           position: "fixed",
           bottom: 0,
-          left: drawerWidth,
+          left: `${drawerWidth}px`,
           width: `calc(100% - ${drawerWidth}px)`,
         }}
       >
-        <Typography variant="body2" >
+        <Typography variant="body2">
           © 2025 Car Info Portal — All rights reserved
         </Typography>
       </Box>

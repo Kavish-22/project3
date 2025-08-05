@@ -1,3 +1,3 @@
 // src/lib/Helper.js
 
-export const BaseUrl = "http://localhost:1337";
+export const BASE_URL = "http://localhost:1337";

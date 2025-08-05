@@ -1,109 +1,170 @@
-//  Import area
+// src/Login.jsx
+
 import React, { useState } from "react";
 import {
   Paper,
   Typography,
   TextField,
   Button,
+  Box,
 } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
-
-//  Toast imports
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 export default function Login() {
-  //  Single state for form data
-  const [form, setForm] = useState({ email: "", password: "" });
-
   const navigate = useNavigate();
 
-  //  Single input change handler
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  // 🔄 Handle input changes
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prevForm) => ({
-      ...prevForm,
-      [name]: value,
-    }));
+    setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  //  Form submission handler
-const handleSubmit = async (e) => {
-  e.preventDefault();
+  // 🚀 Handle form submission
+  const handleSubmit = async (e) => {
+    e.preventDefault();
 
-  // Optional: Simple validation
-  if (!form.email.trim() || !form.password.trim()) {
-    toast.warn("Please fill out all fields");
-    return;
-  }
+    try {
+      await axios.post("http://localhost:1337/api/emails", {
+        data: {
+          email: form.email,
+          password: form.password,
+        },
+      });
 
-  //  Log form data to console
-  console.log("Submitted Form Data:", form);
+      // ✅ Show success toast with icon
+      toast.success("🚀 Login Successful", {
+        position: "top-center",
+        autoClose: 1500,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: false,
+        draggable: true,
+      });
 
-  try {
-    //  API call to Strapi with axios
-    await axios.post("http://localhost:1337/api/emails", {
-      data: form,
-    });
-
-    //  Show success toast
-    toast.success("Login Successful!");
-
-    //  Delay redirect so toast shows
-    setTimeout(() => {
-      navigate("/success");
-    }, 4000);
-  } catch (err) {
-    //  Error toast
-    toast.error("Submission failed. Please try again.");
-    console.error("Login error:", err);
-  }
-};
-
+      // ⏱️ Delay navigation to show the toast first
+      setTimeout(() => {
+        navigate("/success", {
+          state: {
+            email: form.email,
+            password: form.password,
+          },
+        });
+      }, 2100);
+    } catch (err) {
+      console.error(err);
+      // ❌ Show error toast
+      toast.error("❌ Login Failed. Please try again.", {
+        position: "top-center",
+        autoClose: 1500,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: false,
+        draggable: true,
+      });
+    }
+  };
 
   return (
-    <>
-      <Paper elevation={3} sx={{ p: 4, maxWidth: 400, mx: "auto", mt: 8 }}>
-        <Typography variant="h5" align="center" gutterBottom>
-          Login
-        </Typography>
+    <Box
+      sx={{
+        position: "relative",
+        width: "100%",
+        minHeight: "100vh",
+        overflow: "hidden",
+      }}
+    >
+      {/* 🎥 Background Video */}
+      <Box
+        component="video"
+        autoPlay
+        loop
+        muted
+        sx={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          minWidth: "100%",
+          minHeight: "100%",
+          objectFit: "cover",
+          zIndex: -1,
+        }}
+      >
+        <source src="/bg_video.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </Box>
 
-        {/* 📝 Form Starts */}
-        <form onSubmit={handleSubmit}>
-          <TextField
-            label="Email"
-            name="email"
-            fullWidth
-            margin="normal"
-            value={form.email}
-            onChange={handleChange}
-            type="email"
-            required
-          />
-          <TextField
-            label="Password"
-            name="password"
-            fullWidth
-            margin="normal"
-            value={form.password}
-            onChange={handleChange}
-            type="password"
-            required
-          />
-          <Button
-            type="submit"
-            fullWidth
-            variant="contained"
-            sx={{ mt: 2 }}
-          >
-            Submit
-          </Button>
-        </form>
-      </Paper>
+      {/* 🧊 Login Form */}
+      <Box
+        sx={{
+          minHeight: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          px: 2,
+        }}
+      >
+        <Paper
+          elevation={10}
+          sx={{
+            backgroundColor: "rgba(0, 0, 0, 0.7)",
+            color: "#fff",
+            padding: 4,
+            borderRadius: 4,
+            backdropFilter: "blur(10px)",
+            width: "100%",
+            maxWidth: 400,
+          }}
+        >
+          <Typography variant="h5" align="center" gutterBottom>
+            Car Login Portal 🔐
+          </Typography>
 
-      {/* ✅ Toast container to display notifications */}
-      <ToastContainer position="top-center" autoClose={4000} />
-    </>
+          <form onSubmit={handleSubmit}>
+            <TextField
+              fullWidth
+              label="Email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              margin="normal"
+              required
+              InputLabelProps={{ style: { color: "#ccc" } }}
+              InputProps={{ style: { color: "#fff" } }}
+            />
+            <TextField
+              fullWidth
+              type="password"
+              label="Password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              margin="normal"
+              required
+              InputLabelProps={{ style: { color: "#ccc" } }}
+              InputProps={{ style: { color: "#fff" } }}
+            />
+            <Button
+              fullWidth
+              variant="contained"
+              color="primary"
+              type="submit"
+              sx={{ mt: 2 }}
+            >
+              SUBMIT
+            </Button>
+          </form>
+        </Paper>
+      </Box>
+
+      {/* 🔔 Toast container */}
+      <ToastContainer />
+    </Box>
   );
 }
